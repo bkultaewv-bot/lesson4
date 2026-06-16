@@ -1,132 +1,73 @@
-let taskInput = document.getElementById("taskInput");
-let todoList = document.getElementById("todoList");
+const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("todoList");
+const filter = document.getElementById("filter");
 
-let todos = [];
+let tasks = [];
 
-
-
-function renderTodos() {
-
-    todoList.innerHTML = "";
-
-    todos.forEach((todo, index) => {
-
-        let task = document.createElement("div");
-        task.classList.add("task");
-
-        let left = document.createElement("div");
-        left.classList.add("left");
-
-        
-
-        let checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = todo.completed;
-
-        checkbox.addEventListener("change", () => {
-            todo.completed = !todo.completed;
-            renderTodos();
-        });
-
-        
-
-        let text = document.createElement("p");
-        text.textContent = todo.title;
-
-        if (todo.completed) {
-            text.classList.add("completed");
-        }
-
-        
-
-        text.addEventListener("dblclick", () => {
-
-            let oldValue = todo.title;
-
-            let editInput = document.createElement("input");
-            editInput.type = "text";
-            editInput.value = todo.title;
-            editInput.classList.add("edit-input");
-
-            left.replaceChild(editInput, text);
-
-            editInput.focus();
-
-            editInput.addEventListener("keydown", (e) => {
-
-                
-
-                if (e.key === "Enter") {
-
-                    let value = editInput.value.trim();
-
-                    if (value !== "") {
-                        todo.title = value;
-                    }
-
-                    renderTodos();
-                }
-
-                
-
-                if (e.key === "Escape") {
-                    todo.title = oldValue;
-                    renderTodos();
-                }
-
-            });
-
-        });
-
-        
-
-        let deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.classList.add("delete-btn");
-
-        deleteBtn.addEventListener("click", () => {
-            todos.splice(index, 1);
-            renderTodos();
-        });
-
-        left.append(checkbox, text);
-
-        task.append(left, deleteBtn);
-
-        todoList.append(task);
-
-    });
-
-}
-
-
+addBtn.addEventListener("click", addTask);
 
 function addTask() {
+    const text = taskInput.value.trim();
 
-    let value = taskInput.value.trim();
+    if (!text) {
+        alert("Введите задачу!");
+        return;
+    }
 
-    
-
-    if (value === "") return;
-
-    todos.push({
-        title: value,
-        completed: false
+    tasks.push({
+        id: Date.now(),
+        text: text,
+        complete: false
     });
-
-    
 
     taskInput.value = "";
 
-    renderTodos();
+    renderTasks();
 }
 
+filter.addEventListener("change", renderTasks);
 
+function renderTasks() {
 
-taskInput.addEventListener("keydown", (e) => {
+    taskList.innerHTML = "";
 
-    if (e.key === "Enter") {
-        addTask();
+    let filteredTasks = tasks;
+
+    if (filter.value === "done") {
+        filteredTasks = tasks.filter(task => task.complete);
     }
 
-});
+    if (filter.value === "notDone") {
+        filteredTasks = tasks.filter(task => !task.complete);
+    }
+
+    filteredTasks.forEach(task => {
+
+        const div = document.createElement("div");
+        div.classList.add("task");
+
+        if (task.complete) {
+            div.classList.add("done");
+        } else {
+            div.classList.add("not-done");
+        }
+
+        const title = document.createElement("span");
+        title.textContent = task.text;
+
+        const btn = document.createElement("button");
+        btn.textContent = task.complete
+            ? "Отменить"
+            : "Выполнено";
+
+        btn.addEventListener("click", () => {
+            task.complete = !task.complete;
+            renderTasks();
+        });
+
+        div.append(title, btn);
+
+        taskList.append(div);
+    });
+}
